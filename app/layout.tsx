@@ -15,6 +15,11 @@ const geistMono = Geist_Mono({
 export const metadata: Metadata = {
   title: "EstateHub | Your Premium Real Estate Platform",
   description: "Discover, explore, and acquire premium properties worldwide. A seamless experience for finding your dream home.",
+  icons: {
+    icon: "/house-favicon.svg",
+    shortcut: "/house-favicon.svg",
+    apple: "/house-favicon.svg",
+  },
 };
 
 export default function RootLayout({

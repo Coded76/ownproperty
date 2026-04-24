@@ -1,9 +1,13 @@
 import { Header } from "@/components";
 import { PropertyFilters } from "@/components/customer/PropertyFilters";
-import { RevealOnScroll } from "@/components/RevealOnScroll";
-import { properties } from "@/lib/mock-data";
 
-export default function ExplorePage() {
+export const dynamic = "force-dynamic";
+import { RevealOnScroll } from "@/components/RevealOnScroll";
+import { listProperties } from "@/lib/server/database";
+
+export default async function ExplorePage() {
+  const properties = await listProperties();
+
   return (
     <>
       <Header isAuthenticated={false} />

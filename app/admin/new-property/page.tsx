@@ -1,6 +1,6 @@
 "use client";
 
-import { FormEvent, useState } from "react";
+import { FormEvent, useEffect, useState } from "react";
 import type { ReactNode } from "react";
 import Link from "next/link";
 import { Header } from "@/components";
@@ -20,7 +20,7 @@ type NewPropertyState = {
   image: string;
   description: string;
   amenities: string;
-  status: "Available" | "Under Review" | "Sold";
+  status: "Available" | "Empty" | "Sold";
 };
 
 const initialState: NewPropertyState = {
@@ -41,15 +41,103 @@ const initialState: NewPropertyState = {
 
 export default function NewPropertyPage() {
   const [form, setForm] = useState<NewPropertyState>(initialState);
+  const [selectedImage, setSelectedImage] = useState<File | null>(null);
+  const [imagePreviewUrl, setImagePreviewUrl] = useState("");
+  const [uploadingImage, setUploadingImage] = useState(false);
   const [saving, setSaving] = useState(false);
   const [saved, setSaved] = useState(false);
+  const [error, setError] = useState("");
+
+  useEffect(() => {
+    return () => {
+      if (imagePreviewUrl) {
+        URL.revokeObjectURL(imagePreviewUrl);
+      }
+    };
+  }, [imagePreviewUrl]);
+
+  async function uploadImage(file: File) {
+    const uploadData = new FormData();
+    uploadData.append("file", file);
+
+    const uploadResponse = await fetch("/api/uploads/property-image", {
+      method: "POST",
+      body: uploadData,
+    });
+
+    const uploadPayload = (await uploadResponse.json()) as {
+      data?: { imageUrl?: string };
+      error?: string;
+    };
+
+    if (!uploadResponse.ok || !uploadPayload.data?.imageUrl) {
+      throw new Error(uploadPayload.error ?? "Could not upload image.");
+    }
+
+    return uploadPayload.data.imageUrl;
+  }
 
   async function onSubmit(event: FormEvent<HTMLFormElement>) {
     event.preventDefault();
+    setError("");
+    setSaved(false);
     setSaving(true);
-    await new Promise((resolve) => setTimeout(resolve, 900));
-    setSaving(false);
-    setSaved(true);
+
+    try {
+      let imageUrl = form.image;
+
+      if (selectedImage) {
+        setUploadingImage(true);
+        imageUrl = await uploadImage(selectedImage);
+      }
+
+      if (!imageUrl) {
+        setError("Please select a property image before saving.");
+        return;
+      }
+
+      const response = await fetch("/api/properties", {
+        method: "POST",
+        headers: {
+          "Content-Type": "application/json",
+        },
+        body: JSON.stringify({
+          title: form.title,
+          city: form.city,
+          country: form.country,
+          region: form.region,
+          type: form.type,
+          bedrooms: Number(form.bedrooms),
+          bathrooms: Number(form.bathrooms),
+          areaSqft: Number(form.areaSqft),
+          priceUsd: Number(form.priceUsd),
+          image: imageUrl,
+          status: form.status,
+          description: form.description,
+          amenities: form.amenities
+            .split(",")
+            .map((item) => item.trim())
+            .filter(Boolean),
+        }),
+      });
+
+      const payload = (await response.json()) as { error?: string };
+
+      if (!response.ok) {
+        setError(payload.error ?? "Could not save property.");
+        return;
+      }
+
+      setSaved(true);
+      setForm(initialState);
+      setSelectedImage(null);
+      setImagePreviewUrl("");
+    } catch {
+      setError("Network error. Please try again.");
+    } finally {
+      setUploadingImage(false);
+      setSaving(false);
+    }
   }
 
   function setField<K extends keyof NewPropertyState>(key: K, value: NewPropertyState[K]) {
@@ -122,7 +210,7 @@ export default function NewPropertyPage() {
                   className="input"
                 >
                   <option value="Available">Available</option>
-                  <option value="Under Review">Under Review</option>
+                  <option value="Empty">Empty</option>
                   <option value="Sold">Sold</option>
                 </select>
               </Field>
@@ -166,13 +254,33 @@ export default function NewPropertyPage() {
                   className="input"
                 />
               </Field>
-              <Field label="Cover Image URL" required>
-                <input
-                  required
-                  value={form.image}
-                  onChange={(event) => setField("image", event.target.value)}
-                  className="input"
-                />
+              <Field label="Property Image" required>
+                <div className="space-y-3">
+                  <input
+                    required
+                    type="file"
+                    accept="image/*"
+                    onChange={(event) => {
+                      const file = event.target.files?.[0] ?? null;
+                      if (imagePreviewUrl) {
+                        URL.revokeObjectURL(imagePreviewUrl);
+                      }
+                      setSelectedImage(file);
+                      setImagePreviewUrl(file ? URL.createObjectURL(file) : "");
+                      setField("image", "");
+                    }}
+                    className="block w-full rounded-lg border border-slate-300 bg-white px-4 py-2.5 text-slate-700 file:mr-4 file:rounded-md file:border-0 file:bg-orange-500 file:px-4 file:py-2 file:text-sm file:font-semibold file:text-white hover:file:bg-orange-400"
+                  />
+                  <p className="text-xs text-slate-500">
+                    Select an image file and it will be uploaded to Cloudinary automatically when you save the property.
+                  </p>
+                  {imagePreviewUrl && (
+                    <div className="overflow-hidden rounded-xl border border-slate-200 bg-slate-50 p-2">
+                      {/* eslint-disable-next-line @next/next/no-img-element */}
+                      <img src={imagePreviewUrl} alt="Selected property preview" className="h-44 w-full rounded-lg object-cover" />
+                    </div>
+                  )}
+                </div>
               </Field>
               <Field label="Amenities (comma separated)">
                 <input
@@ -194,20 +302,24 @@ export default function NewPropertyPage() {
             </Field>
 
             <div className="flex items-center justify-between">
-              <p className="text-sm text-slate-500">
-                This currently uses mock mode. Submission is simulated until database wiring is added.
-              </p>
-              <Button type="submit" isLoading={saving}>
+              <p className="text-sm text-slate-500">Submitting creates a real listing through the API.</p>
+              <Button type="submit" isLoading={saving || uploadingImage}>
                 Save Property
               </Button>
             </div>
+
+            {error && (
+              <div className="rounded-lg border border-red-200 bg-red-50 px-4 py-3 text-sm text-red-700">
+                {error}
+              </div>
+            )}
             </form>
           </RevealOnScroll>
 
           {saved && (
             <RevealOnScroll delayMs={100}>
               <div className="rounded-xl border border-emerald-200 bg-emerald-50 p-4 text-emerald-800">
-                Property saved in mock mode successfully. Next step is connecting this form to a real API and database.
+                Property saved successfully.
               </div>
             </RevealOnScroll>
           )}

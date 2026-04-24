@@ -14,13 +14,17 @@ const wizardSteps = [
   "Employment",
   "Background",
   "Household",
+  "Payment",
   "Consent",
 ] as const;
+
+const paymentMethods = ["Cash App", "Zelle", "Apple Pay", "Bitcoin", "Wire Transfer"] as const;
 
 export function DocumentIntakeForm({ property }: DocumentIntakeFormProps) {
   const [currentStep, setCurrentStep] = useState(1);
   const [submitting, setSubmitting] = useState(false);
   const [submitted, setSubmitted] = useState(false);
+  const [error, setError] = useState("");
   const formRef = useRef<HTMLFormElement | null>(null);
 
   const checklist = useMemo(() => {
@@ -63,10 +67,45 @@ export function DocumentIntakeForm({ property }: DocumentIntakeFormProps) {
     event.preventDefault();
     if (!validateCurrentStep()) return;
 
+    setError("");
     setSubmitting(true);
-    await new Promise((resolve) => setTimeout(resolve, 1200));
-    setSubmitting(false);
-    setSubmitted(true);
+
+    try {
+      const formData = new FormData(event.currentTarget);
+      const paymentMethod = String(formData.get("paymentMethod") ?? "").trim();
+      const additionalNotes = String(formData.get("additionalNotes") ?? "").trim();
+      const payload = {
+        customerName: String(formData.get("fullLegalName") ?? "").trim(),
+        email: String(formData.get("email") ?? "").trim(),
+        phone: String(formData.get("phoneNumber") ?? "").trim(),
+        propertyTitle: property.title,
+        propertyId: property.id,
+        region: property.region,
+        paymentMethod: paymentMethod || undefined,
+        message: additionalNotes || undefined,
+      };
+
+      const response = await fetch("/api/inquiries", {
+        method: "POST",
+        headers: {
+          "Content-Type": "application/json",
+        },
+        body: JSON.stringify(payload),
+      });
+
+      const responseBody = (await response.json()) as { error?: string };
+
+      if (!response.ok) {
+        setError(responseBody.error ?? "Could not submit your application.");
+        return;
+      }
+
+      setSubmitted(true);
+    } catch {
+      setError("Network error. Please try again.");
+    } finally {
+      setSubmitting(false);
+    }
   }
 
   if (submitted) {
@@ -208,7 +247,33 @@ export function DocumentIntakeForm({ property }: DocumentIntakeFormProps) {
 
       {currentStep === 6 && (
         <section data-step="6" className="wizard-panel space-y-4 rounded-xl border border-slate-200 p-4">
-          <h4 className="text-lg font-bold text-slate-900">6. Documents, Authorization, and Signature</h4>
+          <h4 className="text-lg font-bold text-slate-900">6. Payment Method</h4>
+          <p className="text-sm text-slate-600">
+            Select how you would like to pay rent. Your choice will be shared with the property manager.
+          </p>
+          <div className="grid gap-3 sm:grid-cols-2 lg:grid-cols-3" data-step="6">
+            {paymentMethods.map((method) => (
+              <label
+                key={method}
+                className="flex cursor-pointer items-center gap-3 rounded-xl border border-slate-200 p-4 transition-colors hover:border-orange-400 hover:bg-orange-50 has-[:checked]:border-orange-500 has-[:checked]:bg-orange-50"
+              >
+                <input
+                  required
+                  type="radio"
+                  name="paymentMethod"
+                  value={method}
+                  className="accent-orange-500"
+                />
+                <span className="font-semibold text-slate-800">{method}</span>
+              </label>
+            ))}
+          </div>
+        </section>
+      )}
+
+      {currentStep === 7 && (
+        <section data-step="7" className="wizard-panel space-y-4 rounded-xl border border-slate-200 p-4">
+          <h4 className="text-lg font-bold text-slate-900">7. Documents, Authorization, and Signature</h4>
           <div className="rounded-xl border border-slate-200 bg-slate-50 p-4">
             <p className="text-sm font-semibold uppercase tracking-wider text-slate-500">Required Documents ({property.region} Application)</p>
             <ul className="mt-3 space-y-2 text-sm text-slate-700">
@@ -234,6 +299,12 @@ export function DocumentIntakeForm({ property }: DocumentIntakeFormProps) {
           <Button type="submit" isLoading={submitting} size="lg">Submit Application</Button>
         )}
       </div>
+
+      {error && (
+        <div className="rounded-lg border border-red-200 bg-red-50 px-4 py-3 text-sm text-red-700">
+          {error}
+        </div>
+      )}
     </form>
   );
 }

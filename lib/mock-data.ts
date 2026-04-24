@@ -1,5 +1,5 @@
 export type PropertyRegion = "US" | "Abroad";
-export type PropertyStatus = "Available" | "Under Review" | "Sold";
+export type PropertyStatus = "Available" | "Empty" | "Sold";
 
 export interface Property {
   id: string;
@@ -7,6 +7,7 @@ export interface Property {
   slug: string;
   city: string;
   country: string;
+  zipcode?: string;
   region: PropertyRegion;
   type: "Apartment" | "Villa" | "Townhouse" | "Penthouse";
   bedrooms: number;
@@ -29,6 +30,7 @@ export interface Inquiry {
   region: PropertyRegion;
   submittedAt: string;
   progress: "New" | "Documents Pending" | "Documents Submitted" | "Reviewed";
+  paymentMethod?: string;
 }
 
 export const properties: Property[] = [
@@ -38,6 +40,7 @@ export const properties: Property[] = [
     title: "Manhattan Riverside Penthouse",
     city: "New York",
     country: "USA",
+    zipcode: "10001",
     region: "US",
     type: "Penthouse",
     bedrooms: 4,
@@ -57,6 +60,7 @@ export const properties: Property[] = [
     title: "Austin Lakeside Townhouse",
     city: "Austin",
     country: "USA",
+    zipcode: "78701",
     region: "US",
     type: "Townhouse",
     bedrooms: 3,
@@ -75,6 +79,7 @@ export const properties: Property[] = [
     title: "Toronto Uptown Apartment",
     city: "Toronto",
     country: "Canada",
+    zipcode: "M5H 2N2",
     region: "Abroad",
     type: "Apartment",
     bedrooms: 2,
@@ -94,6 +99,7 @@ export const properties: Property[] = [
     title: "Dubai Marina Waterfront Villa",
     city: "Dubai",
     country: "UAE",
+    zipcode: "00000",
     region: "Abroad",
     type: "Villa",
     bedrooms: 5,
@@ -112,6 +118,7 @@ export const properties: Property[] = [
     title: "Berlin Central Contemporary Loft",
     city: "Berlin",
     country: "Germany",
+    zipcode: "10115",
     region: "Abroad",
     type: "Apartment",
     bedrooms: 2,
@@ -119,7 +126,7 @@ export const properties: Property[] = [
     areaSqft: 1090,
     priceUsd: 395000,
     image: "https://images.unsplash.com/photo-1512918728675-ed5a9ecdebfd?auto=format&fit=crop&w=1400&q=80",
-    status: "Under Review",
+    status: "Empty",
     description:
       "Minimal loft with premium finishes and quick access to cultural districts and startup hubs.",
     amenities: ["Elevator", "Balcony", "Storage", "Bicycle Room"],
@@ -130,6 +137,7 @@ export const properties: Property[] = [
     title: "Lagos Ikoyi Skyview Apartment",
     city: "Lagos",
     country: "Nigeria",
+    zipcode: "100001",
     region: "Abroad",
     type: "Apartment",
     bedrooms: 3,

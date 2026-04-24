@@ -1,13 +1,19 @@
 import Link from "next/link";
 import { Header } from "@/components";
+
+export const dynamic = "force-dynamic";
+import { AdminPropertiesTable } from "@/components/admin/AdminPropertiesTable";
 import { Card, CardContent, CardDescription, CardTitle } from "@/components/Card";
 import { Button } from "@/components/Button";
 import { RevealOnScroll } from "@/components/RevealOnScroll";
-import { formatUsd, initialInquiries, properties } from "@/lib/mock-data";
+import { formatUsd } from "@/lib/mock-data";
+import { listInquiries, listProperties } from "@/lib/server/database";
 
-export default function AdminDashboardPage() {
+export default async function AdminDashboardPage() {
+  const properties = await listProperties();
+  const inquiries = await listInquiries(undefined, 3);
   const available = properties.filter((item) => item.status === "Available").length;
-  const underReview = properties.filter((item) => item.status === "Under Review").length;
+  const empty = properties.filter((item) => item.status === "Empty").length;
   const sold = properties.filter((item) => item.status === "Sold").length;
 
   return (
@@ -46,8 +52,8 @@ export default function AdminDashboardPage() {
               </Card>
               <Card>
                 <CardContent>
-                  <p className="text-sm uppercase tracking-wide text-slate-500">Under Review</p>
-                  <p className="text-3xl font-bold text-amber-500">{underReview}</p>
+                  <p className="text-sm uppercase tracking-wide text-slate-500">Empty</p>
+                  <p className="text-3xl font-bold text-amber-500">{empty}</p>
                 </CardContent>
               </Card>
               <Card>
@@ -63,46 +69,9 @@ export default function AdminDashboardPage() {
             <Card>
               <CardContent>
               <CardTitle className="text-2xl">Current Property Listings</CardTitle>
-              <CardDescription>Manage inventory before database integration.</CardDescription>
+              <CardDescription>Manage your current inventory and update each apartment status in place.</CardDescription>
 
-              <div className="mt-6 overflow-x-auto">
-                <table className="min-w-full text-left text-sm">
-                  <thead>
-                    <tr className="border-b border-slate-200 text-slate-500">
-                      <th className="py-2 pr-4">Title</th>
-                      <th className="py-2 pr-4">Location</th>
-                      <th className="py-2 pr-4">Region</th>
-                      <th className="py-2 pr-4">Status</th>
-                      <th className="py-2 pr-4">Price</th>
-                    </tr>
-                  </thead>
-                  <tbody>
-                    {properties.map((item) => (
-                      <tr key={item.id} className="border-b border-slate-100">
-                        <td className="py-3 pr-4 font-medium text-slate-900">{item.title}</td>
-                        <td className="py-3 pr-4 text-slate-700">
-                          {item.city}, {item.country}
-                        </td>
-                        <td className="py-3 pr-4 text-slate-700">{item.region}</td>
-                        <td className="py-3 pr-4">
-                          <span
-                            className={`rounded-full px-2.5 py-1 text-xs font-semibold ${
-                              item.status === "Available"
-                                ? "bg-emerald-100 text-emerald-700"
-                                : item.status === "Under Review"
-                                  ? "bg-amber-100 text-amber-700"
-                                  : "bg-slate-200 text-slate-700"
-                            }`}
-                          >
-                            {item.status}
-                          </span>
-                        </td>
-                        <td className="py-3 pr-4 font-medium text-slate-900">{formatUsd(item.priceUsd)}</td>
-                      </tr>
-                    ))}
-                  </tbody>
-                </table>
-              </div>
+              <AdminPropertiesTable properties={properties} />
             </CardContent>
           </Card>
           </RevealOnScroll>
@@ -114,7 +83,7 @@ export default function AdminDashboardPage() {
               <CardDescription>Top 3 newest inquiries from customers.</CardDescription>
 
               <div className="mt-4 space-y-3">
-                {initialInquiries.map((inquiry) => (
+                {inquiries.map((inquiry) => (
                   <div
                     key={inquiry.id}
                     className="flex flex-col justify-between gap-2 rounded-xl border border-slate-200 p-4 md:flex-row md:items-center"

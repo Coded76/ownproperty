@@ -47,22 +47,51 @@ export default function Home() {
       <Header isAuthenticated={false} />
 
       <main className="flex-1">
-        <section className="relative overflow-hidden bg-linear-to-br from-white via-slate-100 to-slate-50 py-20 sm:py-28">
-          <RevealOnScroll className="mx-auto grid max-w-7xl grid-cols-1 items-center gap-12 px-4 sm:px-6 lg:grid-cols-2 lg:px-8">
+        {/* Hero */}
+        <section className="relative min-h-[92vh] overflow-hidden">
+          {/* Background image */}
+          {/* eslint-disable-next-line @next/next/no-img-element */}
+          <img
+            src="https://images.unsplash.com/photo-1600585154340-be6161a56a0c?auto=format&fit=crop&w=1800&q=80"
+            alt="Hero property"
+            className="absolute inset-0 h-full w-full object-cover"
+          />
+          {/* Overlay gradient */}
+          <div className="absolute inset-0 bg-linear-to-r from-slate-900/90 via-slate-900/70 to-slate-900/30" />
+
+          <RevealOnScroll className="relative mx-auto grid max-w-7xl grid-cols-1 items-center gap-12 px-4 py-28 sm:px-6 lg:grid-cols-2 lg:px-8">
             <div className="space-y-8">
               <div>
-                <h1 className="text-5xl font-bold leading-tight sm:text-6xl">
-                  <span className="bg-linear-to-r from-slate-900 to-orange-500 bg-clip-text text-transparent">
-                    Find Your Perfect
+                <span className="inline-block rounded-full border border-orange-500/40 bg-orange-500/10 px-4 py-1.5 text-xs font-semibold uppercase tracking-widest text-orange-400">
+                  #1 Real Estate Platform
+                </span>
+                <h1 className="mt-5 text-5xl font-bold leading-tight text-white sm:text-6xl">
+                  Find Your{" "}
+                  <span className="bg-linear-to-r from-orange-400 to-orange-300 bg-clip-text text-transparent">
+                    Perfect
                   </span>
                   <br />
-                  <span className="text-slate-900">Dream Home</span>
+                  Dream Home
                 </h1>
-                <p className="mt-6 text-xl leading-relaxed text-slate-600">
+                <p className="mt-6 max-w-xl text-xl leading-relaxed text-slate-300">
                   Discover premium properties locally and abroad. EstateHub helps
-                  customers explore, apply, and complete property inquiries in a
-                  clear and stress-free experience.
+                  you explore, apply, and complete property inquiries in a clear
+                  and stress-free experience.
                 </p>
+              </div>
+
+              {/* Quick search bar */}
+              <div className="flex max-w-xl items-center gap-2 rounded-2xl border border-white/10 bg-white/10 p-2 backdrop-blur-md">
+                <input
+                  type="text"
+                  placeholder="Search by city, state, or ZIP code…"
+                  className="flex-1 bg-transparent px-3 py-2 text-white placeholder-slate-400 outline-none"
+                />
+                <Link href="/explore">
+                  <Button size="sm" className="shrink-0 rounded-xl">
+                    Search
+                  </Button>
+                </Link>
               </div>
 
               <div className="flex flex-col gap-4 sm:flex-row">
@@ -72,38 +101,62 @@ export default function Home() {
                   </Button>
                 </Link>
                 <Link href="/auth/register">
-                  <Button variant="outline" size="lg" className="w-full sm:w-auto">
+                  <Button variant="outline" size="lg" className="w-full border-white/30 text-white hover:bg-white hover:text-slate-900 sm:w-auto">
                     Create Account
                   </Button>
                 </Link>
               </div>
-
-              <div className="flex gap-8 pt-2">
-                <div>
-                  <p className="text-3xl font-bold text-orange-500">2,500+</p>
-                  <p className="text-slate-600">Properties Listed</p>
-                </div>
-                <div>
-                  <p className="text-3xl font-bold text-orange-500">50K+</p>
-                  <p className="text-slate-600">Happy Customers</p>
-                </div>
-                <div>
-                  <p className="text-3xl font-bold text-orange-500">150+</p>
-                  <p className="text-slate-600">Countries</p>
-                </div>
-              </div>
             </div>
 
-            <div className="relative">
-              <div className="absolute inset-0 rounded-2xl bg-linear-to-r from-orange-500 to-orange-300 opacity-25 blur-3xl" />
-              <div className="relative flex h-96 items-center justify-center rounded-2xl bg-linear-to-br from-orange-500 to-orange-300 p-8 text-center text-white">
-                <div>
-                  <p className="text-3xl font-semibold">EstateHub</p>
-                  <p className="mt-3 text-lg">Your journey to the right property starts here.</p>
+            {/* Stats card */}
+            <div className="hidden lg:flex justify-end">
+              <div className="rounded-2xl border border-white/10 bg-white/10 p-8 backdrop-blur-md">
+                <div className="grid grid-cols-2 gap-8">
+                  {[
+                    { value: "2,500+", label: "Properties Listed" },
+                    { value: "50K+", label: "Happy Customers" },
+                    { value: "150+", label: "Countries" },
+                    { value: "98%", label: "Satisfaction Rate" },
+                  ].map((stat) => (
+                    <div key={stat.label} className="text-center">
+                      <p className="text-4xl font-bold text-orange-400">{stat.value}</p>
+                      <p className="mt-1 text-sm text-slate-300">{stat.label}</p>
+                    </div>
+                  ))}
+                </div>
+                <div className="mt-8 rounded-xl border border-white/10 bg-white/5 p-4">
+                  <div className="flex items-center gap-3">
+                    <div className="flex h-10 w-10 items-center justify-center rounded-full bg-orange-500 text-xl">🏠</div>
+                    <div>
+                      <p className="font-semibold text-white">Manhattan Riverside Penthouse</p>
+                      <p className="text-sm text-orange-400">$2,350,000 — New York, USA</p>
+                    </div>
+                  </div>
+                  <div className="mt-3 flex gap-2">
+                    <span className="rounded-full bg-white/10 px-3 py-1 text-xs text-slate-300">4 Beds</span>
+                    <span className="rounded-full bg-white/10 px-3 py-1 text-xs text-slate-300">3 Baths</span>
+                    <span className="rounded-full bg-emerald-500/20 px-3 py-1 text-xs text-emerald-400">Available</span>
+                  </div>
                 </div>
               </div>
             </div>
           </RevealOnScroll>
+
+          {/* Mobile stats strip */}
+          <div className="relative border-t border-white/10 bg-slate-900/70 backdrop-blur-md lg:hidden">
+            <div className="mx-auto flex max-w-7xl justify-around px-4 py-5">
+              {[
+                { value: "2,500+", label: "Listings" },
+                { value: "50K+", label: "Customers" },
+                { value: "150+", label: "Countries" },
+              ].map((stat) => (
+                <div key={stat.label} className="text-center">
+                  <p className="text-2xl font-bold text-orange-400">{stat.value}</p>
+                  <p className="text-xs text-slate-400">{stat.label}</p>
+                </div>
+              ))}
+            </div>
+          </div>
         </section>
 
         <section className="bg-white py-20 sm:py-28">

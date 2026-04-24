@@ -1,10 +1,13 @@
 import Link from "next/link";
 import { notFound } from "next/navigation";
+
+export const dynamic = "force-dynamic";
 import { Header } from "@/components";
 import { Badge } from "@/components/Badge";
 import { RevealOnScroll } from "@/components/RevealOnScroll";
 import { DocumentIntakeForm } from "@/components/customer/DocumentIntakeForm";
-import { formatUsd, properties } from "@/lib/mock-data";
+import { formatUsd } from "@/lib/mock-data";
+import { getPropertyByIdOrSlug } from "@/lib/server/database";
 
 interface PropertyPageProps {
   params: Promise<{ propertyId: string }>;
@@ -12,7 +15,7 @@ interface PropertyPageProps {
 
 export default async function PropertyDetailsPage({ params }: PropertyPageProps) {
   const { propertyId } = await params;
-  const property = properties.find((item) => item.slug === propertyId || item.id === propertyId);
+  const property = await getPropertyByIdOrSlug(propertyId);
 
   if (!property) {
     notFound();
@@ -36,7 +39,7 @@ export default async function PropertyDetailsPage({ params }: PropertyPageProps)
                 <div className="flex flex-wrap items-center gap-3">
                   <Badge variant="accent">{property.region}</Badge>
                   <Badge variant="primary">{property.type}</Badge>
-                  <Badge variant={property.status === "Available" ? "success" : "warning"}>
+                  <Badge variant={property.status === "Available" ? "success" : property.status === "Empty" ? "warning" : "error"}>
                     {property.status}
                   </Badge>
                 </div>

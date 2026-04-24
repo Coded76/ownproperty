@@ -1,0 +1,88 @@
+generator client {
+  provider = "prisma-client-js"
+}
+
+datasource db {
+  provider = "mongodb"
+  url      = env("DATABASE_URL")
+}
+
+enum UserRole {
+  customer
+  admin
+}
+
+enum PropertyRegion {
+  US
+  Abroad
+}
+
+enum PropertyType {
+  Apartment
+  Villa
+  Townhouse
+  Penthouse
+}
+
+enum PropertyStatus {
+  Available
+  UnderReview
+  Sold
+}
+
+enum InquiryProgress {
+  New
+  DocumentsPending
+  DocumentsSubmitted
+  Reviewed
+}
+
+model User {
+  id           String   @id @default(auto()) @map("_id") @db.ObjectId
+  fullName     String
+  email        String   @unique
+  phone        String?
+  passwordHash String
+  role         UserRole @default(customer)
+  createdAt    DateTime @default(now())
+}
+
+model Property {
+  id          String         @id @default(auto()) @map("_id") @db.ObjectId
+  slug        String         @unique
+  title       String
+  city        String
+  country     String
+  zipcode     String?
+  region      PropertyRegion
+  type        PropertyType
+  bedrooms    Int
+  bathrooms   Int
+  areaSqft    Int
+  priceUsd    Int
+  image       String
+  status      PropertyStatus
+  featured    Boolean        @default(false)
+  description String
+  amenities   String[]
+  createdAt   DateTime       @default(now())
+  updatedAt   DateTime       @updatedAt
+
+  inquiries   Inquiry[]
+}
+
+model Inquiry {
+  id            String          @id @default(auto()) @map("_id") @db.ObjectId
+  customerName  String
+  email         String
+  phone         String
+  propertyTitle String
+  region        PropertyRegion
+  submittedAt   DateTime        @default(now())
+  progress      InquiryProgress @default(New)
+  message       String?
+  paymentMethod String?
+
+  propertyId    String?         @db.ObjectId
+  property      Property?       @relation(fields: [propertyId], references: [id])
+}

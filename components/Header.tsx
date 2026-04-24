@@ -2,6 +2,7 @@
 
 import React from 'react';
 import Link from 'next/link';
+import { usePathname, useRouter } from 'next/navigation';
 
 interface HeaderProps {
   isAuthenticated?: boolean;
@@ -10,7 +11,76 @@ interface HeaderProps {
 }
 
 export function Header({ isAuthenticated = false, userRole, onLogout }: HeaderProps) {
+  const router = useRouter();
+  const pathname = usePathname();
   const [mobileMenuOpen, setMobileMenuOpen] = React.useState(false);
+  const [authState, setAuthState] = React.useState({
+    isAuthenticated,
+    userRole,
+    loading: true,
+  });
+
+  React.useEffect(() => {
+    let isMounted = true;
+
+    async function loadSession() {
+      try {
+        const response = await fetch('/api/auth/me', { cache: 'no-store' });
+        const payload = (await response.json()) as {
+          data?: { role: 'admin' | 'customer' };
+        };
+
+        if (!isMounted) {
+          return;
+        }
+
+        if (!response.ok || !payload.data) {
+          setAuthState({ isAuthenticated: false, userRole: undefined, loading: false });
+          return;
+        }
+
+        setAuthState({
+          isAuthenticated: true,
+          userRole: payload.data.role,
+          loading: false,
+        });
+      } catch {
+        if (isMounted) {
+          setAuthState({ isAuthenticated: false, userRole: undefined, loading: false });
+        }
+      }
+    }
+
+    void loadSession();
+
+    return () => {
+      isMounted = false;
+    };
+  }, [pathname]);
+
+  React.useEffect(() => {
+    setMobileMenuOpen(false);
+  }, [pathname]);
+
+  async function handleLogout() {
+    if (onLogout) {
+      onLogout();
+      return;
+    }
+
+    try {
+      await fetch('/api/auth/logout', {
+        method: 'POST',
+      });
+    } finally {
+      setAuthState({ isAuthenticated: false, userRole: undefined, loading: false });
+      router.push('/auth/login');
+      router.refresh();
+    }
+  }
+
+  const resolvedAuthenticated = authState.loading ? isAuthenticated : authState.isAuthenticated;
+  const resolvedUserRole = authState.loading ? userRole : authState.userRole;
 
   return (
     <header className="sticky top-0 z-50 border-b border-border bg-white/95 backdrop-blur supports-backdrop-filter:bg-white/60">
@@ -28,7 +98,7 @@ export function Header({ isAuthenticated = false, userRole, onLogout }: HeaderPr
 
           {/* Desktop Menu */}
           <div className="hidden md:flex items-center gap-8">
-            {!isAuthenticated ? (
+            {!resolvedAuthenticated ? (
               <>
                 <Link
                   href="/explore"
@@ -51,7 +121,7 @@ export function Header({ isAuthenticated = false, userRole, onLogout }: HeaderPr
               </>
             ) : (
               <>
-                {userRole === 'admin' && (
+                {resolvedUserRole === 'admin' && (
                   <Link
                     href="/admin"
                     className="text-text-secondary hover:text-accent transition-colors duration-200 font-medium"
@@ -59,7 +129,7 @@ export function Header({ isAuthenticated = false, userRole, onLogout }: HeaderPr
                     Dashboard
                   </Link>
                 )}
-                {userRole === 'customer' && (
+                {resolvedUserRole === 'customer' && (
                   <Link
                     href="/explore"
                     className="text-text-secondary hover:text-accent transition-colors duration-200 font-medium"
@@ -68,7 +138,7 @@ export function Header({ isAuthenticated = false, userRole, onLogout }: HeaderPr
                   </Link>
                 )}
                 <button
-                  onClick={onLogout}
+                  onClick={handleLogout}
                   className="px-6 py-2.5 bg-error text-white rounded-lg hover:bg-error-light transition-all duration-200 font-medium"
                 >
                   Logout
@@ -91,7 +161,7 @@ export function Header({ isAuthenticated = false, userRole, onLogout }: HeaderPr
         {/* Mobile Menu */}
         {mobileMenuOpen && (
           <div className="md:hidden pb-4 space-y-2">
-            {!isAuthenticated ? (
+            {!resolvedAuthenticated ? (
               <>
                 <Link
                   href="/explore"
@@ -114,7 +184,7 @@ export function Header({ isAuthenticated = false, userRole, onLogout }: HeaderPr
               </>
             ) : (
               <>
-                {userRole === 'admin' && (
+                {resolvedUserRole === 'admin' && (
                   <Link
                     href="/admin"
                     className="block px-4 py-2 text-text-secondary hover:bg-bg-tertiary rounded-lg"
@@ -122,8 +192,16 @@ export function Header({ isAuthenticated = false, userRole, onLogout }: HeaderPr
                     Dashboard
                   </Link>
                 )}
+                {resolvedUserRole === 'customer' && (
+                  <Link
+                    href="/explore"
+                    className="block px-4 py-2 text-text-secondary hover:bg-bg-tertiary rounded-lg"
+                  >
+                    Browse
+                  </Link>
+                )}
                 <button
-                  onClick={onLogout}
+                  onClick={handleLogout}
                   className="w-full text-left px-4 py-2 bg-error text-white rounded-lg hover:bg-error-light"
                 >
                   Logout

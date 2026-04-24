@@ -24,7 +24,8 @@ export function PropertyFilters({ properties }: PropertyFiltersProps) {
         query.length === 0 ||
         property.title.toLowerCase().includes(query) ||
         property.city.toLowerCase().includes(query) ||
-        property.country.toLowerCase().includes(query);
+        property.country.toLowerCase().includes(query) ||
+        (property.zipcode ?? "").toLowerCase().includes(query);
       return regionMatch && typeMatch && searchMatch;
     });
   }, [properties, search, region, type]);
@@ -35,7 +36,7 @@ export function PropertyFilters({ properties }: PropertyFiltersProps) {
         <input
           value={search}
           onChange={(event) => setSearch(event.target.value)}
-          placeholder="Search by city, country, or property name"
+          placeholder="Search by city, country, zip code, or property name"
           className="w-full rounded-lg border border-slate-300 px-4 py-2.5 text-slate-700 outline-none ring-orange-200 transition focus:ring-2"
         />
 
@@ -95,10 +96,13 @@ export function PropertyFilters({ properties }: PropertyFiltersProps) {
                 <CardTitle className="mt-2 text-xl">{property.title}</CardTitle>
                 <CardDescription className="line-clamp-2">{property.description}</CardDescription>
 
-                <div className="mt-2 flex items-center gap-4 text-sm text-slate-600">
+                <div className="mt-2 flex flex-wrap items-center gap-x-4 gap-y-1 text-sm text-slate-600">
                   <span>{property.bedrooms} Beds</span>
                   <span>{property.bathrooms} Baths</span>
                   <span>{property.areaSqft.toLocaleString()} sqft</span>
+                  {property.zipcode && (
+                    <span className="font-mono text-xs text-slate-400">ZIP {property.zipcode}</span>
+                  )}
                 </div>
 
                 <div className="mt-4 flex items-center justify-between">

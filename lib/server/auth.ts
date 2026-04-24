@@ -16,8 +16,25 @@ interface AuthTokenPayload {
   exp?: number;
 }
 
+function normalizeEnvValue(value?: string) {
+  if (!value) {
+    return value;
+  }
+
+  const trimmed = value.trim();
+
+  if (
+    (trimmed.startsWith('"') && trimmed.endsWith('"')) ||
+    (trimmed.startsWith("'") && trimmed.endsWith("'"))
+  ) {
+    return trimmed.slice(1, -1);
+  }
+
+  return trimmed;
+}
+
 function getJwtSecret() {
-  return process.env.JWT_SECRET ?? "dev-only-change-me";
+  return normalizeEnvValue(process.env.JWT_SECRET) ?? "dev-only-change-me";
 }
 
 export function signAuthToken(payload: Omit<AuthTokenPayload, "iat" | "exp">) {

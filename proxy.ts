@@ -4,8 +4,25 @@ import { NextRequest, NextResponse } from "next/server";
 const AUTH_COOKIE_NAME = "estatehub_auth";
 const LOGIN_URL = "/auth/login";
 
+function normalizeEnvValue(value?: string) {
+  if (!value) {
+    return value;
+  }
+
+  const trimmed = value.trim();
+
+  if (
+    (trimmed.startsWith('"') && trimmed.endsWith('"')) ||
+    (trimmed.startsWith("'") && trimmed.endsWith("'"))
+  ) {
+    return trimmed.slice(1, -1);
+  }
+
+  return trimmed;
+}
+
 function getJwtSecret() {
-  const secret = process.env.JWT_SECRET ?? "dev-only-change-me";
+  const secret = normalizeEnvValue(process.env.JWT_SECRET) ?? "dev-only-change-me";
   return new TextEncoder().encode(secret);
 }
 

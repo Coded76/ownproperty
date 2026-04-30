@@ -15,6 +15,7 @@ const propertySchema = z.object({
   areaSqft: z.number().int().min(1),
   priceUsd: z.number().int().min(1),
   image: z.string().url(),
+  images: z.array(z.string().url()).optional().default([]),
   status: z.enum(["Available", "Empty", "Sold"]),
   featured: z.boolean().optional(),
   description: z.string().trim().min(10),

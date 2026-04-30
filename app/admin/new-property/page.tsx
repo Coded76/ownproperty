@@ -17,7 +17,8 @@ type NewPropertyState = {
   bathrooms: string;
   areaSqft: string;
   priceUsd: string;
-  image: string;
+  image: string; // Primary image
+  images: string[]; // Additional images
   description: string;
   amenities: string;
   status: "Available" | "Empty" | "Sold";
@@ -34,6 +35,7 @@ const initialState: NewPropertyState = {
   areaSqft: "",
   priceUsd: "",
   image: "",
+  images: [],
   description: "",
   amenities: "",
   status: "Available",
@@ -41,20 +43,20 @@ const initialState: NewPropertyState = {
 
 export default function NewPropertyPage() {
   const [form, setForm] = useState<NewPropertyState>(initialState);
-  const [selectedImage, setSelectedImage] = useState<File | null>(null);
-  const [imagePreviewUrl, setImagePreviewUrl] = useState("");
-  const [uploadingImage, setUploadingImage] = useState(false);
+  const [selectedImages, setSelectedImages] = useState<File[]>([]);
+  const [imagePreviews, setImagePreviews] = useState<string[]>([]);
+  const [uploadingImages, setUploadingImages] = useState(false);
   const [saving, setSaving] = useState(false);
   const [saved, setSaved] = useState(false);
   const [error, setError] = useState("");
 
   useEffect(() => {
     return () => {
-      if (imagePreviewUrl) {
-        URL.revokeObjectURL(imagePreviewUrl);
-      }
+      imagePreviews.forEach((preview) => {
+        URL.revokeObjectURL(preview);
+      });
     };
-  }, [imagePreviewUrl]);
+  }, [imagePreviews]);
 
   async function uploadImage(file: File) {
     const uploadData = new FormData();
@@ -77,6 +79,47 @@ export default function NewPropertyPage() {
     return uploadPayload.data.imageUrl;
   }
 
+  async function uploadMultipleImages(files: File[]): Promise<string[]> {
+    const uploadedUrls: string[] = [];
+    
+    for (const file of files) {
+      try {
+        const url = await uploadImage(file);
+        uploadedUrls.push(url);
+      } catch (err) {
+        throw new Error(`Failed to upload image: ${err instanceof Error ? err.message : "Unknown error"}`);
+      }
+    }
+    
+    return uploadedUrls;
+  }
+
+  function handleImageSelect(event: React.ChangeEvent<HTMLInputElement>) {
+    const files = Array.from(event.target.files || []);
+    if (files.length === 0) return;
+
+    setSelectedImages((prev) => [...prev, ...files]);
+
+    // Create previews
+    files.forEach((file) => {
+      const reader = new FileReader();
+      reader.onload = (e) => {
+        if (e.target?.result) {
+          setImagePreviews((prev) => [...prev, e.target?.result as string]);
+        }
+      };
+      reader.readAsDataURL(file);
+    });
+  }
+
+  function removeImage(index: number) {
+    setSelectedImages((prev) => prev.filter((_, i) => i !== index));
+    setImagePreviews((prev) => {
+      URL.revokeObjectURL(prev[index]);
+      return prev.filter((_, i) => i !== index);
+    });
+  }
+
   async function onSubmit(event: FormEvent<HTMLFormElement>) {
     event.preventDefault();
     setError("");
@@ -84,15 +127,25 @@ export default function NewPropertyPage() {
     setSaving(true);
 
     try {
-      let imageUrl = form.image;
+      let primaryImageUrl = form.image;
+      let additionalImageUrls: string[] = form.images;
 
-      if (selectedImage) {
-        setUploadingImage(true);
-        imageUrl = await uploadImage(selectedImage);
+      // Upload new images if selected
+      if (selectedImages.length > 0) {
+        setUploadingImages(true);
+        const uploadedUrls = await uploadMultipleImages(selectedImages);
+        
+        // First uploaded image becomes primary if no primary image set
+        if (!primaryImageUrl && uploadedUrls.length > 0) {
+          primaryImageUrl = uploadedUrls[0];
+          additionalImageUrls = uploadedUrls.slice(1);
+        } else {
+          additionalImageUrls = uploadedUrls;
+        }
       }
 
-      if (!imageUrl) {
-        setError("Please select a property image before saving.");
+      if (!primaryImageUrl) {
+        setError("Please upload at least one property image.");
         return;
       }
 
@@ -111,7 +164,8 @@ export default function NewPropertyPage() {
           bathrooms: Number(form.bathrooms),
           areaSqft: Number(form.areaSqft),
           priceUsd: Number(form.priceUsd),
-          image: imageUrl,
+          image: primaryImageUrl,
+          images: additionalImageUrls,
           status: form.status,
           description: form.description,
           amenities: form.amenities
@@ -130,12 +184,12 @@ export default function NewPropertyPage() {
 
       setSaved(true);
       setForm(initialState);
-      setSelectedImage(null);
-      setImagePreviewUrl("");
-    } catch {
-      setError("Network error. Please try again.");
+      setSelectedImages([]);
+      setImagePreviews([]);
+    } catch (err) {
+      setError(err instanceof Error ? err.message : "Network error. Please try again.");
     } finally {
-      setUploadingImage(false);
+      setUploadingImages(false);
       setSaving(false);
     }
   }
@@ -254,30 +308,56 @@ export default function NewPropertyPage() {
                   className="input"
                 />
               </Field>
-              <Field label="Property Image" required>
+              <Field label="Property Images" required>
                 <div className="space-y-3">
                   <input
-                    required
                     type="file"
+                    multiple
                     accept="image/*"
-                    onChange={(event) => {
-                      const file = event.target.files?.[0] ?? null;
-                      if (imagePreviewUrl) {
-                        URL.revokeObjectURL(imagePreviewUrl);
-                      }
-                      setSelectedImage(file);
-                      setImagePreviewUrl(file ? URL.createObjectURL(file) : "");
-                      setField("image", "");
-                    }}
+                    onChange={handleImageSelect}
                     className="block w-full rounded-lg border border-slate-300 bg-white px-4 py-2.5 text-slate-700 file:mr-4 file:rounded-md file:border-0 file:bg-orange-500 file:px-4 file:py-2 file:text-sm file:font-semibold file:text-white hover:file:bg-orange-400"
                   />
                   <p className="text-xs text-slate-500">
-                    Select an image file and it will be uploaded to Cloudinary automatically when you save the property.
+                    Select one or more images. The first image will be the primary/featured image for the property listing.
                   </p>
-                  {imagePreviewUrl && (
-                    <div className="overflow-hidden rounded-xl border border-slate-200 bg-slate-50 p-2">
-                      {/* eslint-disable-next-line @next/next/no-img-element */}
-                      <img src={imagePreviewUrl} alt="Selected property preview" className="h-44 w-full rounded-lg object-cover" />
+
+                  {/* Image Previews Grid */}
+                  {imagePreviews.length > 0 && (
+                    <div className="space-y-2">
+                      <p className="text-sm font-medium text-slate-700">
+                        {imagePreviews.length} image{imagePreviews.length !== 1 ? "s" : ""} selected
+                      </p>
+                      <div className="grid grid-cols-2 gap-3 md:grid-cols-4">
+                        {imagePreviews.map((preview, index) => (
+                          <div key={index} className="group relative overflow-hidden rounded-lg border-2 border-slate-200">
+                            {/* eslint-disable-next-line @next/next/no-img-element */}
+                            <img
+                              src={preview}
+                              alt={`Preview ${index + 1}`}
+                              className="h-24 w-full object-cover"
+                            />
+
+                            {/* Primary Badge */}
+                            {index === 0 && (
+                              <div className="absolute top-1 left-1 bg-orange-500 text-white px-2 py-1 rounded text-xs font-semibold">
+                                Primary
+                              </div>
+                            )}
+
+                            {/* Remove Button */}
+                            <button
+                              type="button"
+                              onClick={() => removeImage(index)}
+                              className="absolute inset-0 flex items-center justify-center bg-black bg-opacity-0 group-hover:bg-opacity-50 transition-all duration-200 opacity-0 group-hover:opacity-100"
+                              aria-label={`Remove image ${index + 1}`}
+                            >
+                              <svg className="w-6 h-6 text-white" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                                <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M19 7l-.867 12.142A2 2 0 0116.138 21H7.862a2 2 0 01-1.995-1.858L5 7m5 4v6m4-6v6m1-10V4a1 1 0 00-1-1h-4a1 1 0 00-1 1v3M4 7h16" />
+                              </svg>
+                            </button>
+                          </div>
+                        ))}
+                      </div>
                     </div>
                   )}
                 </div>
@@ -303,8 +383,8 @@ export default function NewPropertyPage() {
 
             <div className="flex items-center justify-between">
               <p className="text-sm text-slate-500">Submitting creates a real listing through the API.</p>
-              <Button type="submit" isLoading={saving || uploadingImage}>
-                Save Property
+              <Button type="submit" isLoading={saving || uploadingImages}>
+                {uploadingImages ? "Uploading images..." : "Save Property"}
               </Button>
             </div>
 

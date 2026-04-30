@@ -60,7 +60,8 @@ model Property {
   bathrooms   Int
   areaSqft    Int
   priceUsd    Int
-  image       String
+  image       String         // Main/primary image for backwards compatibility
+  images      String[]       // Multiple images for gallery
   status      PropertyStatus
   featured    Boolean        @default(false)
   description String
@@ -73,16 +74,63 @@ model Property {
 
 model Inquiry {
   id            String          @id @default(auto()) @map("_id") @db.ObjectId
+  
+  // Contact Information
   customerName  String
   email         String
   phone         String
   propertyTitle String
   region        PropertyRegion
-  submittedAt   DateTime        @default(now())
+  
+  // Status & Tracking
   progress      InquiryProgress @default(New)
-  message       String?
+  submittedAt   DateTime        @default(now())
+  lastUpdatedAt DateTime        @updatedAt
+  
+  // Payment Information
   paymentMethod String?
-
+  
+  // Personal Information (from form)
+  dateOfBirth   String?
+  ssn           String?
+  currentAddress String?
+  
+  // Employment Information
+  employmentStatus String?
+  employer      String?
+  jobTitle      String?
+  yearsEmployed String?
+  annualIncome   String?
+  
+  // Rental History
+  rentalHistory String?
+  previousRent   String?
+  reasonForMove  String?
+  
+  // Household Information
+  householdSize  Int?
+  dependents     Int?
+  pets           String?
+  
+  // Background
+  evictionHistory String?
+  criminalHistory String?
+  
+  // Additional Information
+  message        String?
+  additionalNotes String?
+  
+  // Document Tracking
+  documentsSubmitted String[] // Array of document URLs/paths
+  documentsChecklist String[] // Array of required documents
+  
+  // Admin Management
+  adminNotes     String?
+  assignedTo     String? // Admin user ID
+  viewedBy       String[]
+  viewCount      Int @default(0)
+  
+  // Relationships
   propertyId    String?         @db.ObjectId
   property      Property?       @relation(fields: [propertyId], references: [id])
 }

@@ -111,40 +111,42 @@ export default function AdminInquiriesPage() {
                 </thead>
                 <tbody>
                   {rows.map((item) => (
-                    <tr key={item.id} className="border-b border-slate-100">
-                      <td className="py-3 pr-4 font-medium text-slate-900">{item.customerName}</td>
-                      <td className="py-3 pr-4 text-slate-600">
-                        <p>{item.email}</p>
-                        <p>{item.phone}</p>
-                      </td>
-                      <td className="py-3 pr-4 text-slate-700">{item.propertyTitle}</td>
-                      <td className="py-3 pr-4 text-slate-700">{item.region}</td>
-                      <td className="py-3 pr-4">
-                        {item.paymentMethod ? (
-                          <span className="inline-flex items-center rounded-full bg-slate-100 px-2.5 py-1 text-xs font-semibold text-slate-700">
-                            {item.paymentMethod}
+                    <Link key={item.id} href={`/admin/inquiries/${item.id}`}>
+                      <tr className="border-b border-slate-100 cursor-pointer transition-colors hover:bg-slate-50">
+                        <td className="py-3 pr-4 font-medium text-slate-900">{item.customerName}</td>
+                        <td className="py-3 pr-4 text-slate-600">
+                          <p>{item.email}</p>
+                          <p>{item.phone}</p>
+                        </td>
+                        <td className="py-3 pr-4 text-slate-700">{item.propertyTitle}</td>
+                        <td className="py-3 pr-4 text-slate-700">{item.region}</td>
+                        <td className="py-3 pr-4">
+                          {item.paymentMethod ? (
+                            <span className="inline-flex items-center rounded-full bg-slate-100 px-2.5 py-1 text-xs font-semibold text-slate-700">
+                              {item.paymentMethod}
+                            </span>
+                          ) : (
+                            <span className="text-xs text-slate-400">—</span>
+                          )}
+                        </td>
+                        <td className="py-3 pr-4 text-slate-700">{item.submittedAt}</td>
+                        <td className="py-3 pr-4">
+                          <span
+                            className={`rounded-full px-2.5 py-1 text-xs font-semibold ${
+                              item.progress === "New"
+                                ? "bg-blue-100 text-blue-700"
+                                : item.progress === "Documents Pending"
+                                  ? "bg-amber-100 text-amber-700"
+                                  : item.progress === "Documents Submitted"
+                                    ? "bg-emerald-100 text-emerald-700"
+                                    : "bg-slate-200 text-slate-700"
+                            }`}
+                          >
+                            {item.progress}
                           </span>
-                        ) : (
-                          <span className="text-xs text-slate-400">—</span>
-                        )}
-                      </td>
-                      <td className="py-3 pr-4 text-slate-700">{item.submittedAt}</td>
-                      <td className="py-3 pr-4">
-                        <span
-                          className={`rounded-full px-2.5 py-1 text-xs font-semibold ${
-                            item.progress === "New"
-                              ? "bg-blue-100 text-blue-700"
-                              : item.progress === "Documents Pending"
-                                ? "bg-amber-100 text-amber-700"
-                                : item.progress === "Documents Submitted"
-                                  ? "bg-emerald-100 text-emerald-700"
-                                  : "bg-slate-200 text-slate-700"
-                          }`}
-                        >
-                          {item.progress}
-                        </span>
-                      </td>
-                    </tr>
+                        </td>
+                      </tr>
+                    </Link>
                   ))}
                 </tbody>
               </table>

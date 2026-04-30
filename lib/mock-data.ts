@@ -15,6 +15,7 @@ export interface Property {
   areaSqft: number;
   priceUsd: number;
   image: string;
+  images?: string[];
   status: PropertyStatus;
   featured?: boolean;
   description: string;
@@ -29,8 +30,41 @@ export interface Inquiry {
   propertyTitle: string;
   region: PropertyRegion;
   submittedAt: string;
+  lastUpdatedAt?: string;
   progress: "New" | "Documents Pending" | "Documents Submitted" | "Reviewed";
   paymentMethod?: string;
+  // Personal Information
+  dateOfBirth?: string;
+  ssn?: string;
+  currentAddress?: string;
+  // Employment Information
+  employmentStatus?: string;
+  employer?: string;
+  jobTitle?: string;
+  yearsEmployed?: string;
+  annualIncome?: string;
+  // Rental History
+  rentalHistory?: string;
+  previousRent?: string;
+  reasonForMove?: string;
+  // Household Information
+  householdSize?: number;
+  dependents?: number;
+  pets?: string;
+  // Background
+  evictionHistory?: string;
+  criminalHistory?: string;
+  // Additional Information
+  message?: string;
+  additionalNotes?: string;
+  // Document Tracking
+  documentsSubmitted?: string[];
+  documentsChecklist?: string[];
+  // Admin Management
+  adminNotes?: string;
+  assignedTo?: string;
+  viewedBy?: string[];
+  viewCount?: number;
 }
 
 export const properties: Property[] = [

@@ -4,6 +4,7 @@ import { notFound } from "next/navigation";
 export const dynamic = "force-dynamic";
 import { Header } from "@/components";
 import { Badge } from "@/components/Badge";
+import { PropertyImageGallery } from "@/components/PropertyImageGallery";
 import { RevealOnScroll } from "@/components/RevealOnScroll";
 import { DocumentIntakeForm } from "@/components/customer/DocumentIntakeForm";
 import { formatUsd } from "@/lib/mock-data";
@@ -32,8 +33,12 @@ export default async function PropertyDetailsPage({ params }: PropertyPageProps)
 
           <div className="grid gap-8 lg:grid-cols-[1.25fr_0.9fr]">
             <RevealOnScroll className="space-y-6">
-              {/* eslint-disable-next-line @next/next/no-img-element */}
-              <img src={property.image} alt={property.title} className="h-110 w-full rounded-2xl object-cover" />
+              {/* Image Gallery */}
+              <PropertyImageGallery
+                images={property.images || []}
+                primaryImage={property.image}
+                propertyTitle={property.title}
+              />
 
               <div className="rounded-2xl border border-slate-200 bg-white p-6">
                 <div className="flex flex-wrap items-center gap-3">

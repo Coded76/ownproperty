@@ -40,6 +40,7 @@ interface NewPropertyInput {
   areaSqft: number;
   priceUsd: number;
   image: string;
+  images?: string[];
   status: Property["status"];
   featured?: boolean;
   description: string;
@@ -154,6 +155,7 @@ function mapProperty(property: {
   areaSqft: number;
   priceUsd: number;
   image: string;
+  images?: string[];
   status: PropertyStatusValue;
   featured: boolean;
   description: string;
@@ -173,6 +175,7 @@ function mapProperty(property: {
     areaSqft: property.areaSqft,
     priceUsd: property.priceUsd,
     image: property.image,
+    images: property.images,
     status: fromPropertyStatus(property.status),
     featured: property.featured,
     description: property.description,
@@ -353,6 +356,7 @@ export async function createProperty(input: NewPropertyInput) {
       areaSqft: input.areaSqft,
       priceUsd: input.priceUsd,
       image: input.image.trim(),
+      images: input.images || [],
       status: toPropertyStatus(input.status),
       featured: input.featured ?? false,
       description: input.description.trim(),
@@ -408,6 +412,7 @@ export async function updateProperty(propertyId: string, updates: Partial<NewPro
       areaSqft: updates.areaSqft,
       priceUsd: updates.priceUsd,
       image: updates.image?.trim(),
+      images: updates.images,
       status: updates.status ? toPropertyStatus(updates.status) : undefined,
       featured: updates.featured,
       description: updates.description?.trim(),

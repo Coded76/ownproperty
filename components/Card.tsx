@@ -5,7 +5,7 @@ import { cn } from '@/lib/cn';
 
 interface CardProps extends React.HTMLAttributes<HTMLDivElement> {
   hover?: boolean;
-}
+} 
 
 const Card = React.forwardRef<HTMLDivElement, CardProps>(
   ({ className, hover = false, ...props }, ref) => {

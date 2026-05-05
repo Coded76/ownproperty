@@ -25,13 +25,13 @@ export default async function PropertyDetailsPage({ params }: PropertyPageProps)
   return (
     <>
       <Header isAuthenticated={false} />
-      <main className="flex-1 bg-slate-50 py-10">
-        <section className="mx-auto max-w-7xl space-y-8 px-4 sm:px-6 lg:px-8">
-          <Link href="/explore" className="text-sm font-medium text-orange-500 hover:text-orange-600">
+      <main className="flex-1 bg-slate-50 py-6 sm:py-10">
+        <section className="mx-auto max-w-7xl space-y-6 sm:space-y-8 px-4 sm:px-6 lg:px-8">
+          <Link href="/explore" className="text-xs sm:text-sm font-medium text-orange-500 hover:text-orange-600">
             ← Back to Explore
           </Link>
 
-          <div className="grid gap-8 lg:grid-cols-[1.25fr_0.9fr]">
+          <div className="grid gap-6 sm:gap-8 lg:grid-cols-[1.25fr_0.9fr]">
             <RevealOnScroll className="space-y-6">
               {/* Image Gallery */}
               <PropertyImageGallery
@@ -40,8 +40,8 @@ export default async function PropertyDetailsPage({ params }: PropertyPageProps)
                 propertyTitle={property.title}
               />
 
-              <div className="rounded-2xl border border-slate-200 bg-white p-6">
-                <div className="flex flex-wrap items-center gap-3">
+              <div className="rounded-2xl border border-slate-200 bg-white p-4 sm:p-6">
+                <div className="flex flex-wrap items-center gap-2 sm:gap-3">
                   <Badge variant="accent">{property.region}</Badge>
                   <Badge variant="primary">{property.type}</Badge>
                   <Badge variant={property.status === "Available" ? "success" : property.status === "Empty" ? "warning" : "error"}>
@@ -49,14 +49,14 @@ export default async function PropertyDetailsPage({ params }: PropertyPageProps)
                   </Badge>
                 </div>
 
-                <h1 className="mt-4 text-4xl font-bold text-slate-900">{property.title}</h1>
-                <p className="mt-2 text-lg text-slate-600">
+                <h1 className="mt-3 sm:mt-4 text-2xl sm:text-3xl md:text-4xl font-bold text-slate-900">{property.title}</h1>
+                <p className="mt-1 sm:mt-2 text-base sm:text-lg text-slate-600">
                   {property.city}, {property.country}
                 </p>
 
-                <p className="mt-5 leading-relaxed text-slate-700">{property.description}</p>
+                <p className="mt-4 sm:mt-5 leading-relaxed text-sm sm:text-base text-slate-700">{property.description}</p>
 
-                <div className="mt-6 grid grid-cols-2 gap-4 rounded-xl bg-slate-50 p-4 text-sm text-slate-700 md:grid-cols-4">
+                <div className="mt-4 sm:mt-6 grid grid-cols-2 gap-3 sm:gap-4 rounded-xl bg-slate-50 p-4 sm:p-5 text-xs sm:text-sm text-slate-700 md:grid-cols-4">
                   <div>
                     <p className="text-slate-500">Bedrooms</p>
                     <p className="font-semibold">{property.bedrooms}</p>

@@ -59,13 +59,13 @@ export default function Home() {
           {/* Overlay gradient */}
           <div className="absolute inset-0 bg-linear-to-r from-slate-900/90 via-slate-900/70 to-slate-900/30" />
 
-          <RevealOnScroll className="relative mx-auto grid max-w-7xl grid-cols-1 items-center gap-12 px-4 py-28 sm:px-6 lg:grid-cols-2 lg:px-8">
-            <div className="space-y-8">
+          <RevealOnScroll className="relative mx-auto grid max-w-7xl grid-cols-1 items-center gap-8 px-4 py-16 sm:px-6 sm:py-24 md:py-28 lg:grid-cols-2 lg:gap-12 lg:px-8">
+            <div className="space-y-6 sm:space-y-8">
               <div>
-                <span className="inline-block rounded-full border border-orange-500/40 bg-orange-500/10 px-4 py-1.5 text-xs font-semibold uppercase tracking-widest text-orange-400">
+                <span className="inline-block rounded-full border border-orange-500/40 bg-orange-500/10 px-3 py-1 sm:px-4 sm:py-1.5 text-xs font-semibold uppercase tracking-widest text-orange-400">
                   #1 Real Estate Platform
                 </span>
-                <h1 className="mt-5 text-5xl font-bold leading-tight text-white sm:text-6xl">
+                <h1 className="mt-4 sm:mt-5 text-4xl sm:text-5xl md:text-5xl lg:text-6xl font-bold leading-tight text-white">
                   Find Your{" "}
                   <span className="bg-linear-to-r from-orange-400 to-orange-300 bg-clip-text text-transparent">
                     Perfect
@@ -73,7 +73,7 @@ export default function Home() {
                   <br />
                   Dream Home
                 </h1>
-                <p className="mt-6 max-w-xl text-xl leading-relaxed text-slate-300">
+                <p className="mt-4 sm:mt-6 max-w-xl text-base sm:text-lg md:text-xl leading-relaxed text-slate-300">
                   Discover premium properties locally and abroad. EstateHub helps
                   you explore, apply, and complete property inquiries in a clear
                   and stress-free experience.
@@ -81,11 +81,11 @@ export default function Home() {
               </div>
 
               {/* Quick search bar */}
-              <div className="flex max-w-xl items-center gap-2 rounded-2xl border border-white/10 bg-white/10 p-2 backdrop-blur-md">
+              <div className="flex flex-col sm:flex-row max-w-xl items-stretch sm:items-center gap-2 rounded-2xl border border-white/10 bg-white/10 p-2 backdrop-blur-md">
                 <input
                   type="text"
                   placeholder="Search by city, state, or ZIP code…"
-                  className="flex-1 bg-transparent px-3 py-2 text-white placeholder-slate-400 outline-none"
+                  className="flex-1 bg-transparent px-3 py-2.5 sm:py-2 text-sm sm:text-base text-white placeholder-slate-400 outline-none"
                 />
                 <Link href="/explore">
                   <Button size="sm" className="shrink-0 rounded-xl">
@@ -94,9 +94,9 @@ export default function Home() {
                 </Link>
               </div>
 
-              <div className="flex flex-col gap-4 sm:flex-row">
-                <Link href="/explore">
-                  <Button size="lg" className="w-full sm:w-auto">
+              <div className="flex flex-col gap-3 sm:gap-4 sm:flex-row">
+                <Link href="/explore" className="w-full sm:w-auto">
+                  <Button size="lg" className="w-full">
                     Explore Properties
                   </Button>
                 </Link>

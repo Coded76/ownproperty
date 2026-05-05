@@ -34,17 +34,17 @@ export default function LoginPage() {
   }
 
   return (
-    <div className="w-full max-w-md">
+    <div className="w-full max-w-md px-4">
       {/* Card */}
-      <div className="rounded-2xl border border-white/10 bg-white/5 p-8 shadow-2xl backdrop-blur-xl">
-        <div className="mb-8 text-center">
-          <h1 className="text-3xl font-bold text-white">Welcome back</h1>
-          <p className="mt-2 text-slate-400">Sign in to continue to EstateHub</p>
+      <div className="rounded-2xl border border-white/10 bg-white/5 p-6 sm:p-8 shadow-2xl backdrop-blur-xl">
+        <div className="mb-6 sm:mb-8 text-center">
+          <h1 className="text-2xl sm:text-3xl font-bold text-white">Welcome back</h1>
+          <p className="mt-1 sm:mt-2 text-sm sm:text-base text-slate-400">Sign in to continue to EstateHub</p>
         </div>
 
-        <form onSubmit={handleSubmit} className="space-y-5">
+        <form onSubmit={handleSubmit} className="space-y-4 sm:space-y-5">
           <div>
-            <label className="mb-1.5 block text-sm font-medium text-slate-300">
+            <label className="mb-1 sm:mb-1.5 block text-xs sm:text-sm font-medium text-slate-300">
               Email address
             </label>
             <input
@@ -54,13 +54,13 @@ export default function LoginPage() {
               value={form.email}
               onChange={(e) => setForm((p) => ({ ...p, email: e.target.value }))}
               placeholder="you@example.com"
-              className="w-full rounded-lg border border-white/10 bg-white/10 px-4 py-3 text-white placeholder-slate-500 outline-none transition focus:border-orange-500 focus:ring-2 focus:ring-orange-500/30"
+              className="w-full rounded-lg border border-white/10 bg-white/10 px-3 sm:px-4 py-2.5 sm:py-3 text-sm sm:text-base text-white placeholder-slate-500 outline-none transition focus:border-orange-500 focus:ring-2 focus:ring-orange-500/30"
             />
           </div>
 
           <div>
-            <div className="mb-1.5 flex items-center justify-between">
-              <label className="text-sm font-medium text-slate-300">Password</label>
+            <div className="mb-1 sm:mb-1.5 flex items-center justify-between">
+              <label className="text-xs sm:text-sm font-medium text-slate-300">Password</label>
               <Link
                 href="/auth/forgot-password"
                 className="text-xs text-orange-400 hover:text-orange-300"
@@ -75,12 +75,12 @@ export default function LoginPage() {
               value={form.password}
               onChange={(e) => setForm((p) => ({ ...p, password: e.target.value }))}
               placeholder="••••••••"
-              className="w-full rounded-lg border border-white/10 bg-white/10 px-4 py-3 text-white placeholder-slate-500 outline-none transition focus:border-orange-500 focus:ring-2 focus:ring-orange-500/30"
+              className="w-full rounded-lg border border-white/10 bg-white/10 px-3 sm:px-4 py-2.5 sm:py-3 text-sm sm:text-base text-white placeholder-slate-500 outline-none transition focus:border-orange-500 focus:ring-2 focus:ring-orange-500/30"
             />
           </div>
 
           {error && (
-            <div className="rounded-lg border border-red-500/30 bg-red-500/10 px-4 py-3 text-sm text-red-300">
+            <div className="rounded-lg border border-red-500/30 bg-red-500/10 px-3 sm:px-4 py-2.5 sm:py-3 text-xs sm:text-sm text-red-300">
               ⚠ {error}
             </div>
           )}
@@ -88,13 +88,13 @@ export default function LoginPage() {
           <button
             type="submit"
             disabled={loading}
-            className="w-full rounded-lg bg-orange-500 px-4 py-3 font-semibold text-white transition hover:bg-orange-400 focus:ring-2 focus:ring-orange-500 focus:ring-offset-2 focus:ring-offset-transparent disabled:opacity-60"
+            className="w-full rounded-lg bg-orange-500 px-3 sm:px-4 py-2.5 sm:py-3 font-semibold text-sm sm:text-base text-white transition hover:bg-orange-400 focus:ring-2 focus:ring-orange-500 focus:ring-offset-2 focus:ring-offset-transparent disabled:opacity-60"
           >
             {loading ? "Signing in…" : "Sign in"}
           </button>
         </form>
 
-        <div className="mt-6 text-center text-sm text-slate-400">
+        <div className="mt-4 sm:mt-6 text-center text-xs sm:text-sm text-slate-400">
           Don&apos;t have an account?{" "}
           <Link href="/auth/register" className="font-semibold text-orange-400 hover:text-orange-300">
             Create one free

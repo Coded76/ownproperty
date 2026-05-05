@@ -19,25 +19,25 @@ export default async function AdminDashboardPage() {
   return (
     <>
       <Header isAuthenticated userRole="admin" />
-      <main className="flex-1 bg-slate-50 py-10">
-        <section className="mx-auto max-w-7xl space-y-8 px-4 sm:px-6 lg:px-8">
-          <div className="flex flex-col gap-4 md:flex-row md:items-center md:justify-between">
+      <main className="flex-1 bg-slate-50 py-6 sm:py-10">
+        <section className="mx-auto max-w-7xl space-y-6 sm:space-y-8 px-4 sm:px-6 lg:px-8">
+          <div className="flex flex-col gap-4 sm:gap-6 md:flex-row md:items-center md:justify-between">
             <div>
-              <p className="text-sm font-semibold uppercase tracking-[0.25em] text-orange-500">Admin</p>
-              <h1 className="mt-2 text-4xl font-bold text-slate-900">Property Management Dashboard</h1>
+              <p className="text-xs sm:text-sm font-semibold uppercase tracking-[0.25em] text-orange-500">Admin</p>
+              <h1 className="mt-1 sm:mt-2 text-2xl sm:text-3xl md:text-4xl font-bold text-slate-900">Property Management Dashboard</h1>
             </div>
-            <div className="flex gap-3">
-              <Link href="/admin/new-property">
-                <Button>Add New Property</Button>
+            <div className="flex flex-col sm:flex-row gap-2 sm:gap-3">
+              <Link href="/admin/new-property" className="w-full sm:w-auto">
+                <Button className="w-full">Add New Property</Button>
               </Link>
-              <Link href="/admin/inquiries">
-                <Button variant="secondary">View Inquiries</Button>
+              <Link href="/admin/inquiries" className="w-full sm:w-auto">
+                <Button variant="secondary" className="w-full">View Inquiries</Button>
               </Link>
             </div>
           </div>
 
           <RevealOnScroll>
-            <div className="grid gap-4 md:grid-cols-4">
+            <div className="grid gap-3 sm:gap-4 grid-cols-1 sm:grid-cols-2 md:grid-cols-4">
               <Card>
                 <CardContent>
                   <p className="text-sm uppercase tracking-wide text-slate-500">Total Listings</p>
@@ -86,15 +86,15 @@ export default async function AdminDashboardPage() {
                 {inquiries.map((inquiry) => (
                   <div
                     key={inquiry.id}
-                    className="flex flex-col justify-between gap-2 rounded-xl border border-slate-200 p-4 md:flex-row md:items-center"
+                    className="flex flex-col justify-between gap-2 rounded-xl border border-slate-200 p-3 sm:p-4 md:flex-row md:items-center"
                   >
                     <div>
-                      <p className="font-semibold text-slate-900">{inquiry.customerName}</p>
-                      <p className="text-sm text-slate-600">
+                      <p className="font-semibold text-sm sm:text-base text-slate-900">{inquiry.customerName}</p>
+                      <p className="text-xs sm:text-sm text-slate-600">
                         {inquiry.propertyTitle} • {inquiry.region}
                       </p>
                     </div>
-                    <p className="text-sm text-slate-600">{inquiry.progress}</p>
+                    <p className="text-xs sm:text-sm text-slate-600 md:text-right\">{inquiry.progress}</p>
                   </div>
                 ))}
               </div>

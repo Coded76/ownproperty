@@ -356,7 +356,6 @@ export async function createProperty(input: NewPropertyInput) {
       areaSqft: input.areaSqft,
       priceUsd: input.priceUsd,
       image: input.image.trim(),
-      images: input.images || [],
       status: toPropertyStatus(input.status),
       featured: input.featured ?? false,
       description: input.description.trim(),

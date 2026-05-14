@@ -25,14 +25,14 @@ export default async function PropertyDetailsPage({ params }: PropertyPageProps)
   return (
     <>
       <Header isAuthenticated={false} />
-      <main className="flex-1 bg-slate-50 py-4 sm:py-6 md:py-10">
-        <section className="mx-auto max-w-7xl space-y-4 sm:space-y-6 md:space-y-8 px-3 sm:px-4 md:px-6 lg:px-8">
+      <main className="flex-1 w-full overflow-hidden bg-slate-50 py-4 sm:py-6 md:py-10">
+        <section className="w-full mx-auto max-w-7xl space-y-4 sm:space-y-6 md:space-y-8 px-3 sm:px-4 md:px-6 lg:px-8">
           <Link href="/explore" className="text-xs sm:text-sm font-medium text-orange-500 hover:text-orange-600 inline-block">
             ← Back to Explore
           </Link>
 
-          <div className="grid gap-4 sm:gap-6 lg:gap-8 lg:grid-cols-[1.25fr_0.9fr]">
-            <RevealOnScroll className="space-y-3 sm:space-y-4 md:space-y-6">
+          <div className="grid gap-4 sm:gap-6 md:gap-8 grid-cols-1 lg:grid-cols-3 w-full">
+            <RevealOnScroll className="space-y-3 sm:space-y-4 md:space-y-6 lg:col-span-2">
               {/* Image Gallery */}
               <PropertyImageGallery
                 images={property.images || []}

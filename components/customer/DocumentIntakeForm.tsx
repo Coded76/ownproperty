@@ -227,7 +227,7 @@ export function DocumentIntakeForm({ property }: DocumentIntakeFormProps) {
   }
 
   return (
-    <form ref={formRef} onSubmit={onSubmit} className="space-y-4 sm:space-y-6 rounded-2xl border border-slate-200 bg-white p-3 sm:p-4 md:p-6 lg:p-8">
+    <form ref={formRef} onSubmit={onSubmit} className="w-full space-y-4 sm:space-y-6 rounded-2xl border border-slate-200 bg-white p-3 sm:p-4 md:p-6 lg:p-8">
       {/* Header */}
       <div className="space-y-1 sm:space-y-2">
         <h2 className="text-xl sm:text-2xl md:text-3xl font-bold text-slate-900">Apply for {property.title}</h2>
@@ -242,7 +242,7 @@ export function DocumentIntakeForm({ property }: DocumentIntakeFormProps) {
             style={{ width: `${progressPercent}%` }} 
           />
         </div>
-        <div className="flex gap-1.5 sm:gap-2 overflow-x-auto pb-1.5 sm:pb-2">
+        <div className="w-full flex gap-1.5 sm:gap-2 overflow-x-auto pb-1.5 sm:pb-2">
           {wizardSteps.map((label, index) => {
             const stepNumber = index + 1;
             const active = stepNumber === currentStep;

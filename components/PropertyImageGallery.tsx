@@ -173,7 +173,7 @@ export function PropertyImageGallery({ images, primaryImage, propertyTitle }: Pr
 
         {/* Thumbnail Strip - Interactive Slider */}
         {hasMultipleImages && (
-          <div className="flex gap-1.5 sm:gap-2 overflow-x-auto pb-1.5 sm:pb-2 scroll-smooth\">
+          <div className="w-full flex gap-1.5 sm:gap-2 overflow-x-auto pb-1.5 sm:pb-2 scroll-smooth"> 
             {allImages.map((image, index) => (
               <button
                 key={index}
@@ -227,7 +227,7 @@ export function PropertyImageGallery({ images, primaryImage, propertyTitle }: Pr
                 {/* Close Button - Large and Prominent */}
                 <button
                   onClick={() => setShowLightbox(false)}
-                  className="absolute top-3 sm:top-4 md:top-6 left-3 sm:left-4 md:left-6 w-10 sm:w-11 md:w-12 h-10 sm:h-11 md:h-12 bg-white bg-opacity-20 hover:bg-opacity-40 rounded-full flex items-center justify-center transition-all duration-200 text-white backdrop-blur-md hover:scale-110 shadow-lg"
+                  className="absolute top-3 sm:top-4 md:top-6 left-3 sm:left-4 md:left-6 w-10 sm:w-11 md:w-12 h-10 sm:h-11 md:h-12 bg-white bg-opacity-40 hover:bg-opacity-60 rounded-full flex items-center justify-center transition-all duration-200 text-slate-900 backdrop-blur-md hover:scale-110 shadow-lg hover:shadow-xl"
                   aria-label="Close lightbox"
                 >
                   <svg className="w-6 sm:w-6 md:w-7 h-6 sm:h-6 md:h-7" fill="none" stroke="currentColor" viewBox="0 0 24 24">
@@ -240,21 +240,21 @@ export function PropertyImageGallery({ images, primaryImage, propertyTitle }: Pr
                   <>
                     <button
                       onClick={goToPrevious}
-                      className="absolute left-2 sm:left-3 md:left-6 top-1/2 -translate-y-1/2 w-12 sm:w-14 md:w-16 h-12 sm:h-14 md:h-16 bg-white bg-opacity-20 hover:bg-opacity-40 rounded-full flex items-center justify-center transition-all duration-200 text-white backdrop-blur-md hover:scale-110 shadow-lg"
+                      className="absolute left-2 sm:left-3 md:left-6 top-1/2 -translate-y-1/2 w-12 sm:w-14 md:w-16 h-12 sm:h-14 md:h-16 bg-white bg-opacity-40 hover:bg-opacity-60 rounded-full flex items-center justify-center transition-all duration-200 text-slate-900 backdrop-blur-md hover:scale-125 shadow-xl hover:shadow-2xl"
                       aria-label="Previous image"
                     >
-                      <svg className="w-6 sm:w-7 md:w-8 h-6 sm:h-7 md:h-8" fill="none" stroke="currentColor" viewBox="0 0 24 24">
-                        <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2.5} d="M15 19l-7-7 7-7" />
+                      <svg className="w-6 sm:w-7 md:w-8 h-6 sm:h-7 md:h-8 font-bold" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                        <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={3} d="M15 19l-7-7 7-7" />
                       </svg>
                     </button>
 
                     <button
                       onClick={goToNext}
-                      className="absolute right-2 sm:right-3 md:right-6 top-1/2 -translate-y-1/2 w-12 sm:w-14 md:w-16 h-12 sm:h-14 md:h-16 bg-white bg-opacity-20 hover:bg-opacity-40 rounded-full flex items-center justify-center transition-all duration-200 text-white backdrop-blur-md hover:scale-110 shadow-lg"
+                      className="absolute right-2 sm:right-3 md:right-6 top-1/2 -translate-y-1/2 w-12 sm:w-14 md:w-16 h-12 sm:h-14 md:h-16 bg-white bg-opacity-40 hover:bg-opacity-60 rounded-full flex items-center justify-center transition-all duration-200 text-slate-900 backdrop-blur-md hover:scale-125 shadow-xl hover:shadow-2xl"
                       aria-label="Next image"
                     >
-                      <svg className="w-6 sm:w-7 md:w-8 h-6 sm:h-7 md:h-8" fill="none" stroke="currentColor" viewBox="0 0 24 24">
-                        <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2.5} d="M9 5l7 7-7 7" />
+                      <svg className="w-6 sm:w-7 md:w-8 h-6 sm:h-7 md:h-8 font-bold" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                        <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={3} d="M9 5l7 7-7 7" />
                       </svg>
                     </button>
 
